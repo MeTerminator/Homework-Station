@@ -17,13 +17,14 @@ type Database struct {
 }
 
 type Config struct {
-	Port           string
-	DataDir        string
-	SessionSecret  string
-	BindingSecret  string
-	CookieSecure   bool
-	TrustedProxies []string
-	Database       Database
+	Port            string
+	DataDir         string
+	SessionSecret   string
+	BindingSecret   string
+	CookieSecure    bool
+	FrontendOrigins []string
+	TrustedProxies  []string
+	Database        Database
 }
 
 func Or(value, fallback string) string {
@@ -40,11 +41,12 @@ func Load() Config {
 		trustedProxies = "127.0.0.1"
 	}
 	return Config{
-		Port:          Or(os.Getenv("PORT"), "8080"),
-		DataDir:       Or(os.Getenv("DATA_DIR"), "./data"),
-		SessionSecret: os.Getenv("JWT_SECRET"),
-		BindingSecret: os.Getenv("BINDING_SECRET"),
-		CookieSecure:  os.Getenv("COOKIE_SECURE") == "true",
+		Port:            Or(os.Getenv("PORT"), "8080"),
+		DataDir:         Or(os.Getenv("DATA_DIR"), "./data"),
+		SessionSecret:   os.Getenv("JWT_SECRET"),
+		BindingSecret:   os.Getenv("BINDING_SECRET"),
+		CookieSecure:    os.Getenv("COOKIE_SECURE") == "true",
+		FrontendOrigins: strings.Split(os.Getenv("CORS_ALLOWED_ORIGINS"), ","),
 		TrustedProxies: strings.FieldsFunc(trustedProxies, func(r rune) bool {
 			return r == ',' || r == ' ' || r == '\t' || r == '\n' || r == '\r'
 		}),

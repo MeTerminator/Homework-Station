@@ -1,3 +1,5 @@
+import { apiURL } from "./urls";
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (
@@ -7,10 +9,10 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   ) {
     headers["Content-Type"] = "application/json";
   }
-  const res = await fetch("/api" + path, {
+  const res = await fetch(apiURL("/api" + path), {
     ...options,
     headers: { ...headers, ...options.headers },
-    credentials: "same-origin",
+    credentials: "include",
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: "网络请求失败" }));

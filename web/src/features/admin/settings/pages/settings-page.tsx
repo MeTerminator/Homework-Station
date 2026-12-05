@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useData } from "@/hooks/use-data";
 import { perform } from "@/lib/actions";
 import { api, json } from "@/lib/api/client";
+import { brandingURL } from "@/lib/api/urls";
 import type { Settings } from "@/types/models";
 import { Save } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -116,7 +117,7 @@ export function SettingsPage() {
                   {form[key] && (
                     <img
                       className="branding-preview"
-                      src={form[key]}
+                      src={brandingURL(form[key])}
                       alt={`${label}预览`}
                     />
                   )}

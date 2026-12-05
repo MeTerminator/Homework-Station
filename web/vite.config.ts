@@ -3,10 +3,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
+import runtimeAssets from "./vite-runtime-assets.ts";
 export default defineConfig({
+  base: "./",
   plugins: [
     react(),
     tailwindcss(),
+    runtimeAssets(),
     {
       name: "pdfjs-resources",
       generateBundle() {

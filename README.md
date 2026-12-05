@@ -44,6 +44,22 @@ make dev-web
 
 开发页面地址为 [http://localhost:5173](http://localhost:5173)，Vite 将 `/api` 请求代理到 8080。`make dev-backend` 使用 `dev` 构建标签，不要求预先构建前端；默认的 Go 构建会嵌入前端，需要先执行 `cd web && npm run build`。
 
+### 前端运行时配置
+
+需要分开部署页面、静态资源与 API 时，编辑构建产物 `backend/internal/frontend/dist/index.html` 的 `window.CONFIG`：
+
+```js
+window.CONFIG = {
+  cdn: "https://homework-origin.example.com",
+  base_path: "/",
+  api: "https://homework-origin.example.com",
+};
+```
+
+`cdn` 指向含 `assets/` 和 `pdfjs/` 的资源目录。`base_path` 是页面路由前缀，如 `/homework`，页面服务器需将应用路由回退到 `index.html`。`api` 是后端基址，末尾无需加 `/api`，附件和上传也使用该地址。资源和 API 基址留空时默认使用页面站点的 `base_path`。
+
+跨源部署时，在 Go 服务设置 `CORS_ALLOWED_ORIGINS` 为允许的页面源（含协议和端口，多个以逗号分隔）。页面与 API 需处于同一站点，例如两个同属一个根域的 HTTPS 子域，以便继续使用 `SameSite=Strict` 会话 Cookie。使用独立静态资源服务器时，也需在该服务器放行页面源的 CORS。
+
 ## 下载发布包与手动发布
 
 在 GitHub 仓库的 **Actions → Release → Run workflow** 中选择要发布的分支，输入版本号（例如 `1.2.3`、`v1.2.3` 或 `1.2.3-rc.1`），点击 **Run workflow**。工作流必须先合入默认分支，才会显示手动运行入口。

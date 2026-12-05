@@ -91,7 +91,7 @@ export function PreviewContent({ file }: { file: Attachment }) {
     async function load() {
       try {
         const res = await fetch(fileURL(file.id), {
-          credentials: "same-origin",
+          credentials: "include",
           signal: controller.signal,
         });
         if (!res.ok) throw new Error("预览加载失败，请重试或下载原文件。");

@@ -1,5 +1,6 @@
 import { DEFAULT_QQ_BINDING_INSTRUCTIONS } from "@/lib/qq-binding";
 import { api } from "@/lib/api/client";
+import { brandingURL } from "@/lib/api/urls";
 import type { User } from "@/types/models";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -35,7 +36,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }>("/public-settings")
       .then((v) => {
         setTitle(v.site_title || "作业驿站");
-        setLogo(v.site_logo || "");
+        setLogo(brandingURL(v.site_logo || ""));
         setQQBindingInstructions(
           v.qq_binding_instructions || DEFAULT_QQ_BINDING_INSTRUCTIONS,
         );
@@ -47,7 +48,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             icon.rel = "icon";
             document.head.appendChild(icon);
           }
-          icon.href = v.site_icon;
+          icon.href = brandingURL(v.site_icon);
         } else {
           icon?.remove();
         }

@@ -7,6 +7,7 @@ import {
 } from "pdfjs-dist";
 import workerURL from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { fileURL } from "@/lib/api/urls";
+import { assetURL } from "@/lib/runtime-config";
 GlobalWorkerOptions.workerSrc = workerURL;
 
 function PDFPage({
@@ -115,10 +116,11 @@ function PDFDocumentPreview({ id, name }: { id: number; name: string }) {
     let active = true;
     const task = getDocument({
       url: fileURL(id),
-      cMapUrl: "/pdfjs/cmaps/",
+      withCredentials: true,
+      cMapUrl: assetURL("pdfjs/cmaps/"),
       cMapPacked: true,
-      standardFontDataUrl: "/pdfjs/standard_fonts/",
-      wasmUrl: "/pdfjs/wasm/",
+      standardFontDataUrl: assetURL("pdfjs/standard_fonts/"),
+      wasmUrl: assetURL("pdfjs/wasm/"),
     });
     task.promise
       .then((pdf) => {
