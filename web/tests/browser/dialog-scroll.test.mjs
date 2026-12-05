@@ -154,3 +154,102 @@ test("fullscreen editor preserves the enclosing review lock", async (t) => {
   await page.getByRole("dialog").waitFor({ state: "detached" });
   await scrollable(page);
 });
+
+test("Markdown loads relative API images from the configured backend", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  const backend = "https://api.example.test/backend";
+  const markdown = [
+    "![Diagram](/api/attachments/177/download?source=assignment#figure)",
+    "[Download](api/attachments/177/download)",
+    "[External](https://example.org/api/attachments/177/download)",
+    "[Section](#notes)",
+  ].join("\n\n");
+  await page.addInitScript((api) => {
+    // Keep the server's index defaults from overwriting this test deployment.
+    Object.defineProperty(window, "CONFIG", {
+      get: () => ({ api }),
+      set() {},
+    });
+  }, backend);
+  const requests = [];
+  await page.route(
+    (url) => url.href.startsWith(backend + "/api/") || url.pathname.startsWith("/api/"),
+    (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url.origin + url.pathname + url.search);
+      const headers = {
+        "Access-Control-Allow-Origin": new URL(baseURL).origin,
+        "Access-Control-Allow-Credentials": "true",
+      };
+      if (url.pathname.endsWith("/download")) {
+        return route.fulfill({
+          headers,
+          contentType: "image/png",
+          body: Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ64AAAAASUVORK5CYII=",
+            "base64",
+          ),
+        });
+      }
+      const resource = url.pathname.split("/api/").at(-1);
+      return route.fulfill({
+        headers,
+        json:
+          {
+            me: { id: 1, username: "test" },
+            "assignments/1": {
+              assignment: {
+                id: 1,
+                name: "Assignment",
+                description: markdown,
+                status: "published",
+              },
+              attachments: [],
+            },
+            "assignments/1/submissions": [],
+          }[resource] ?? {},
+      });
+    },
+  );
+
+  for (const path of ["assignments/1", "tests/browser/fixtures/dialog-scroll.html"]) {
+    await page.goto(baseURL + path);
+    if (path.endsWith(".html")) {
+      await page.getByRole("button", { name: "Toggle editor" }).click();
+      await page.getByRole("textbox", { name: "Editor" }).fill(markdown);
+    }
+    const image = page.getByRole("img", { name: "Diagram" });
+    await image.waitFor();
+    const file = backend + "/api/attachments/177/download";
+    assert.equal(
+      await image.getAttribute("src"),
+      file + "?source=assignment&inline=true#figure",
+    );
+    await page.waitForFunction(() => {
+      const image = document.querySelector('img[alt="Diagram"]');
+      return image?.complete && image.naturalWidth > 0;
+    });
+    assert.equal(
+      await page
+        .getByRole("link", { name: "Download", exact: true })
+        .getAttribute("href"),
+      file,
+    );
+    assert.equal(
+      await page.getByRole("link", { name: "External" }).getAttribute("href"),
+      "https://example.org/api/attachments/177/download",
+    );
+    assert.equal(
+      await page.getByRole("link", { name: "Section" }).getAttribute("href"),
+      "#notes",
+    );
+  }
+  assert.deepEqual(
+    requests.filter((url) => url.includes("/attachments/177/")),
+    Array(2).fill(
+      backend + "/api/attachments/177/download?source=assignment&inline=true",
+    ),
+  );
+});

@@ -5,5 +5,7 @@ export const apiURL = (path: string) => deploymentURL(path, apiBase || basePath)
 export const brandingURL = (path: string) =>
   path.startsWith("/api/branding/") ? apiURL(path) : path;
 
+export const filePath = (id: number) => `/api/attachments/${id}/download`;
+
 export const fileURL = (id: number, inline = false) =>
-  apiURL(`/api/attachments/${id}/download${inline ? "?inline=true" : ""}`);
+  apiURL(filePath(id) + (inline ? "?inline=true" : ""));

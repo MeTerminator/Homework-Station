@@ -1,4 +1,5 @@
 import { useTheme } from "@/app/providers/theme-provider";
+import { markdownURL } from "@/lib/markdown-url";
 import MDEditor from "@uiw/react-md-editor/nohighlight";
 import * as commands from "@uiw/react-md-editor/commands-cn";
 import rehypeSanitize from "rehype-sanitize";
@@ -35,7 +36,7 @@ const extraCommands = [
   commands.divider,
   commands.fullscreen,
 ];
-const previewOptions = { rehypePlugins: [rehypeSanitize] };
+const previewOptions = { rehypePlugins: [rehypeSanitize], urlTransform: markdownURL };
 
 export function MarkdownEditor({
   value,

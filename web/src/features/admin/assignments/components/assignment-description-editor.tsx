@@ -1,7 +1,7 @@
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { Panel } from "@/components/panel";
 import { UploadBox } from "@/features/attachments/components/upload-box";
-import { fileURL } from "@/lib/api/urls";
+import { filePath } from "@/lib/api/urls";
 import type { Assignment, Attachment } from "@/types/models";
 import type { AssignmentFieldChange } from "../types";
 export function AssignmentDescriptionEditor({
@@ -38,7 +38,7 @@ export function AssignmentDescriptionEditor({
                 form.description +
                   "\n" +
                   added
-                    .map((f) => `[${f.name.replace(/[\[\]\\]/g, "")}](${fileURL(f.id)})`)
+                    .map((f) => `[${f.name.replace(/[\[\]\\]/g, "")}](${filePath(f.id)})`)
                     .join("\n"),
               );
           }}

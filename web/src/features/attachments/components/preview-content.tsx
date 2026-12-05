@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { markdownURL } from "@/lib/markdown-url";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
@@ -161,6 +162,7 @@ export function PreviewContent({ file }: { file: Attachment }) {
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeSanitize]}
+          urlTransform={markdownURL}
           components={{
             pre({ children }) {
               return <pre className="code-preview">{children}</pre>;

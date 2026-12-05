@@ -17,6 +17,7 @@ import { dateText, sizeText } from "@/lib/format";
 import type { Assignment, Attachment, Submission } from "@/types/models";
 import { ArrowLeft, Clock, Paperclip, Send } from "lucide-react";
 import { useState } from "react";
+import { markdownURL } from "@/lib/markdown-url";
 import ReactMarkdown from "react-markdown";
 import { Link, useParams } from "react-router-dom";
 import remarkGfm from "remark-gfm";
@@ -70,7 +71,7 @@ export function AssignmentDetail() {
                 <span className="muted small">{a.submitters} 人已提交</span>
               </div>
               <div className="markdown">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={markdownURL}>
                   {a.description || "本作业暂无补充说明。"}
                 </ReactMarkdown>
               </div>

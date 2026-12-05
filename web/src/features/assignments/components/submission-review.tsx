@@ -18,6 +18,7 @@ import { fileURL } from "@/lib/api/urls";
 import { dateText } from "@/lib/format";
 import type { Attachment, ReviewMessage, Submission } from "@/types/models";
 import { useState } from "react";
+import { markdownURL } from "@/lib/markdown-url";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ReviewStatus } from "./assignment-status";
@@ -133,7 +134,9 @@ export function SubmissionReview({
                   </div>
                 )}
                 <div className="markdown">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={markdownURL}>
+                    {m.content}
+                  </ReactMarkdown>
                 </div>
                 {m.attachments.map((f) => (
                   <AttachmentPreview key={f.id} file={f} />
