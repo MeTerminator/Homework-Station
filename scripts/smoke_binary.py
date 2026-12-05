@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def main() -> None:
             "JWT_SECRET": "test-session-secret-32-characters-long",
             "GIN_MODE": "release",
         }
-        with tempfile.TemporaryFile(mode="w+") as log:
+        with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as log:
             process = subprocess.Popen(
                 [str(binary)], cwd=root, env=environment, stdout=log, stderr=log
             )
@@ -57,11 +58,17 @@ def main() -> None:
                 assert '<div id="root">' in html
                 with opener.open(url + "/admin/settings", timeout=5) as response:
                     assert response.read().decode() == html
-                scripts = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', html)
-                styles = re.findall(r'<link\b[^>]*\bhref="([^"]+\.css)"', html)
+                scripts = re.findall(
+                    r'<script\b[^>]*\s(?:data-runtime-)?src="([^"]+)"', html
+                )
+                styles = re.findall(
+                    r'<link\b[^>]*\s(?:data-runtime-)?href="([^"]+\.css)"', html
+                )
                 assert scripts and styles, "Built frontend assets are missing"
                 for asset in scripts + styles:
-                    with opener.open(url + asset, timeout=5) as response:
+                    with opener.open(
+                        urllib.parse.urljoin(url + "/", asset), timeout=5
+                    ) as response:
                         assert response.status == 200 and response.read()
                         assert "text/html" not in response.headers["Content-Type"]
                 with opener.open(url + "/api/public-settings", timeout=5) as response:
